@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Virtual Letter</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .app {
+        width: 400px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        overflow: hidden;
+    }
+
+    header {
+        background: #ff6b81;
+        color: white;
+        text-align: center;
+        padding: 15px;
+        font-weight: bold;
+    }
+
+    .section {
+        padding: 15px;
+    }
+
+    input, textarea {
+        width: 100%;
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        box-sizing: border-box;
+    }
+
+    button {
+        margin-top: 10px;
+        padding: 10px;
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        background: #ff6b81;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    img {
+        width: 100%;
+        border-radius: 12px;
+        margin-top: 10px;
+    }
+
+    iframe {
+        width: 100%;
+        margin-top: 10px;
+        border-radius: 12px;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<header>💌 Virtual Letter</header>
+
+<!-- CREATE -->
+<div class="section">
+    <h3>Create Letter</h3>
+
+    <input id="title" placeholder="Letter Title">
+    <textarea id="message" placeholder="Write your letter..."></textarea>
+
+    <input id="imageURL" placeholder="Image URL (paste link)">
+
+    <input id="musicURL" placeholder="Spotify / YouTube embed URL">
+
+    <button onclick="saveLetter()">Create Letter</button>
+</div>
+
+<!-- VIEW -->
+<div class="section">
+    <h3>Your Letter</h3>
+
+    <h2 id="vTitle"></h2>
+    <p id="vMessage"></p>
+
+    <img id="vImage" class="hidden">
+
+    <div id="musicBox"></div>
+</div>
+
+</div>
+
+<script>
+function saveLetter() {
+    const data = {
+        title: document.getElementById("title").value,
+        message: document.getElementById("message").value,
+        image: document.getElementById("imageURL").value,
+        music: document.getElementById("musicURL").value
+    };
+
+    localStorage.setItem("virtualLetter", JSON.stringify(data));
+    loadLetter();
+    alert("Letter created!");
+}
+
+function loadLetter() {
+    const data = JSON.parse(localStorage.getItem("virtualLetter"));
+
+    if (!data) return;
+
+    document.getElementById("vTitle").innerText = data.title;
+    document.getElementById("vMessage").innerText = data.message;
+
+    // IMAGE
+    const img = document.getElementById("vImage");
+    if (data.image) {
+        img.src = data.image;
+        img.classList.remove("hidden");
+    } else {
+        img.classList.add("hidden");
+    }
+
+    // MUSIC (Spotify / YouTube embed)
+    const musicBox = document.getElementById("musicBox");
+    musicBox.innerHTML = "";
+
+    if (data.music) {
+        let url = data.music;
+
+        // Convert normal YouTube link to embed
+        if (url.includes("watch?v=")) {
+            url = url.replace("watch?v=", "embed/");
+        }
+
+        musicBox.innerHTML = `
+            <iframe height="200"
+                src="${url}"
+                frameborder="0"
+                allow="autoplay; encrypted-media"
+                allowfullscreen>
+            </iframe>
+        `;
+    }
+}
+
+loadLetter();
+</script>
+
+</body>
+</html>
